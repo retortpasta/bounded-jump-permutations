@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "To cite this preprint and its computational certificates, use the metadata below."
+type: software
+title: "Minimal recurrences for permutations with bounded adjacent jumps"
+authors:
+  - given-names: Yusuke
+    family-names: Saito
+date-released: 2026-12-04
+repository-code: "https://github.com/retortpasta/bounded-jump-permutations"
+license:
+  - MIT
+  - CC-BY-4.0
+preferred-citation:
+  type: unpublished
+  title: "Minimal recurrences for permutations with bounded adjacent jumps"
+  authors:
+    - given-names: Yusuke
+      family-names: Saito
+  year: 2026
+  url: "https://github.com/retortpasta/bounded-jump-permutations/blob/main/paper/main.pdf"

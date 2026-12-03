@@ -1,0 +1,286 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,graphicx,booktabs}
+\usepackage[margin=27mm,top=23mm,bottom=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks,pdfauthor={Yusuke Saito},pdftitle={Minimal recurrences for permutations with bounded adjacent jumps}]{hyperref}
+\graphicspath{{../assets/}{assets/}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\repo}{https://github.com/retortpasta/bounded-jump-permutations}
+\newcommand{\filelink}[1]{\href{\repo/blob/main/#1}{\texttt{\detokenize{#1}}}}
+\title{\vspace{-1em}Minimal recurrences for permutations\\with bounded adjacent jumps}
+\author{Yusuke Saito}
+\date{December 4, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We count permutations in which consecutive entries differ by at most
+$k$, with no restrictions on either endpoint. For $k=3,4,5$ the
+ordinary generating functions have reduced denominator degrees
+$19,67,238$, respectively. The first two results establish empirical
+formulas recorded in 2016. For $k=5$ the exponential growth factor is
+$3.5012463\ldots$. A finite transfer on partial path forests gives
+integer certificates of the rational identities. A root-count
+certificate then separates the dominant pole for $k=5$.
+\end{abstract}
+
+\section{Three exact enumerations}
+Let $a_k(n)$ count permutations $(v_1,\ldots,v_n)$ of $\{1,\ldots,n\}$
+such that $|v_{j+1}-v_j|\le k$ for all $j<n$. Put $a_k(0)=1$ and
+$F_k(z)=\sum_{n\ge0} a_k(n)z^n$. Equivalently, the permutation is a
+Hamiltonian path with a chosen direction in the graph on $[n]$ joining
+$i$ to $j$ whenever $1\le |i-j|\le k$. This is the $k$th power of
+the ordinary path graph. For $n\ge2$ each undirected spanning path
+gives two permutations, read in opposite directions.
+For example, on seven values with $k=5$ only the adjacency $1,7$
+(in either order) is forbidden. Treating that pair as a block gives
+$a_5(7)=7!-2\cdot6!=3600$.
+
+\begin{theorem}\label{thm:orders}
+Write $F_k=P_k/Q_k$ in lowest terms with $Q_k(0)=1$. The degrees and
+first indices of the eventual homogeneous recurrences are as follows.
+\[
+\begin{array}{c|r r r}
+ k & \deg P_k & \deg Q_k & \text{first recurrence index}\\ \hline
+ 3 &20&19&21\\
+ 4 &68&67&69\\
+ 5 &239&238&240
+\end{array}
+\]
+The listed denominator degrees are the smallest possible orders of
+constant-coefficient recurrences valid for all sufficiently large $n$.
+\end{theorem}
+
+Avgustinovich and Kitaev proved rationality for every fixed jump bound
+via uniquely determined permutations \cite{ak}. Inverting a permutation
+turns the differences of successive entries into distances between the
+positions of consecutive values. Thus for $n\ge k+1$ our $a_k(n)$ is
+the number of permutations whose index of reconstructibility is at
+most $k+1$, a cumulative count for their Problem~1. This index is the
+shortest window length for which the ordered sequence of window
+patterns determines the permutation. They noted the
+difficulty of extracting explicit functions at thresholds $k+1\ge4$.
+The counting question for powers of paths also appears in \cite{mo}.
+Gillespie, Monks and Monks studied the anchored version, which
+requires $v_1=1$ and $v_n=n$ \cite{gmm}. The two endpoints here are free.
+
+\newpage
+\section{A transfer that remembers the last \texorpdfstring{$k$}{k} vertices}
+Expose the vertices in the numerical order $1,2,\ldots,n$. After $r$
+vertices, retain the ordered list
+$B_r=\{\max(1,r-k+1),\ldots,r\}$. A vertex outside $B_r$ is too far
+from every future vertex to receive another edge. At each step choose
+which admissible edges connect the new vertex to earlier vertices.
+Every spanning path determines one such history.
+
+The selected edges form a \emph{linear forest}, a disjoint union of
+paths including isolated vertices. Record the following data on $B_r$:
+each vertex's degree $d_i\in\{0,1,2\}$, and the partition $\pi$ in
+which two vertices share a block exactly when the forest already
+connects them. Label the blocks consecutively in order of first
+appearance. Keep every component represented on the list. The empty
+list with its empty partition is the initial state.
+
+\begin{enumerate}
+\item To insert $r+1$, choose zero, one, or two entries in $B_r$ of
+degree below two, with at most one from each block. Add an edge to
+each chosen vertex and increment its degree. Append the new vertex with
+degree equal to the number chosen, merging it with their blocks.
+\item If the list now has $k+1$ entries, remove the oldest one.
+Discard the transition if this removes a whole component. Renumber
+the surviving blocks in order of first appearance.
+\item With $c$ blocks on the resulting list, discard the transition
+if $2c-\sum_{i\in B_{r+1}}(2-d_i)>2$, or if $c>1$ and some block has
+no retained vertex of degree below two.
+\end{enumerate}
+
+\begin{figure}[h]
+ \centering
+ \includegraphics[width=.95\linewidth]{step-example.pdf}
+ \caption{For the order $(1,3,2,4,7,5,6,9,8)$ and $k=3$, exposing
+ vertex $7$ joins the components represented by $\{4\}$ and $\{5,6\}$
+ through edges $7$--$4$ and $7$--$5$. Vertex $4$ then leaves the list.}
+\end{figure}
+
+The degree rule prevents branching, and the distinct-block rule prevents
+cycles. A disappearing component could never join the new vertex or its
+successors. Each path component has total deficit $\sum(2-d)=2$,
+including an isolated vertex of deficit two. The expression in step~3
+is the deficit permanently lost outside the list. A final spanning
+path has total deficit two. Moreover, each component of a disconnected
+forest must retain a vertex to which a future edge can attach. These
+observations justify every rejection.
+
+\newpage
+\section{From the transfer to an exact rational function}
+The state data determine every available choice and its destination.
+Inductively, starting from the empty list, summing histories therefore
+counts exactly the surviving forests with their multiplicities.
+A history terminates in a spanning path exactly when it has one block:
+every component is represented, and a connected linear forest is a path.
+All prefixes of every spanning path survive the three rules.
+
+Enumerate reachable states beginning at the empty state. Let $T$ be
+the square matrix in which $T_{ij}$ counts the choices from state $i$
+to state $j$. This includes the short lists at startup, so the matrix
+is independent of the time step. Let $e$ be the unit row for the empty
+state and $b$ the column indicating one-block states. Then
+\begin{equation}\label{eq:transfer}
+ a_k(n)=2eT^n b \quad(n\ge2),\qquad
+ F_k(z)=1-z+2e(I-zT)^{-1}b .
+\end{equation}
+The correction $1-z$ sets $a_k(0)=a_k(1)=1$. This construction gives an
+alternative specification of the whole series using only the three rules.
+
+\begin{lemma}\label{lem:certificate}
+Let $T$ have $D$ states, and take integer polynomials $P,Q$ with
+$Q(0)=1$ and $d=\deg Q$. Put $N=\max\{\deg P+1,d+2\}$.
+If $[z^n](QF_k-P)=0$ for $0\le n<N+D$, then $QF_k=P$.
+\end{lemma}
+\begin{proof}
+Writing $Q=\sum_{j=0}^d q_j z^j$, for $n\ge N$ the residual is
+\[
+  2eT^{n-d}w,\qquad w=\sum_{j=0}^d q_jT^{d-j}b .
+\]
+The characteristic polynomial of $T$ annihilates $T$. Its monic leading
+term consequently expresses each residual as a linear combination of
+the preceding $D$ once those indices are at least $N$. The first $D$
+residuals from $N$ vanish by hypothesis, hence all subsequent ones do.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$k$ & states $D$ & nonzero $T_{ij}$ & $N$ & last checked index\\
+\midrule
+3 & 36  &100  &21  &56\\
+4 &168  &656  &69  &236\\
+5 &921  &4743 &240 &1160\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For each row we construct $T$ by the given rules, use integer row
+updates $v\gets vT$ in \eqref{eq:transfer}, and check the residual at
+every index in the stated range against the supplied $P,Q$.
+Over $\mathbb F_{1000003}$, Euclidean division gives
+$\gcd(P,Q)=1$ for each pair and preserves both degrees. Thus the
+rational polynomials are coprime: a primitive common factor over
+$\mathbb Z$ of positive degree would retain that degree upon reduction,
+by the leading coefficient condition and Gauss's lemma.
+
+\newpage
+\section{The recurrences and their coefficients}
+If an eventual recurrence of order $s$ with constant complex
+coefficients exists, multiplying $F_k$ by the corresponding denominator
+of degree at most $s$ gives a polynomial. As $\gcd(P_k,Q_k)=1$, that
+denominator is divisible by $Q_k$. Conversely, if $q_j=[z^j]Q_k$,
+coefficient extraction gives the order-$d$ recurrence
+\begin{equation}\label{eq:rec}
+ a_k(n)=-\sum_{j=1}^d q_j a_k(n-j)\qquad(n>\deg P_k).
+\end{equation}
+The leading coefficient of $P_k$ is nonzero, so the recurrence with
+these coefficients fails at $n=\deg P_k$. This proves both minimality
+and the reported starting indices in Theorem~\ref{thm:orders}.
+
+For example, the complete coefficient list $(q_0,\ldots,q_{19})$ for
+$k=3$ is
+\[
+ (1,-3,0,4,-3,4,9,-2,-5,-9,-17,-16,-14,-8,2,5,5,6,4,1).
+\]
+Thus the first terms on the right of \eqref{eq:rec} are
+$3a_3(n-1)-4a_3(n-3)+3a_3(n-4)$. Initial values for any of the
+three widths can be recovered directly from the polynomials by setting
+$a_k(n)=0$ for $n<0$ and adding $[z^n]P_k$ to the right side of
+\eqref{eq:rec} for $n\ge0$. Some resulting exact counts are
+\[
+\begin{array}{r|rrr}
+ n&a_3(n)&a_4(n)&a_5(n)\\\hline
+ 6&180&480&720\\
+ 8&1042&5124&15600\\
+ 10&5912&50186&236388\\
+ 20&17180092&3162222448&152144989056\\
+ 25&790214816&651761629560&102432262746504
+\end{array}
+\]
+
+The formulas for $k=3,4$ agree with the 2016 empirical generating
+functions in \cite{oeis} contributed by Andrew Howroyd and Alois P.\
+Heinz, respectively. The entry for $k=5$ gives a table through $n=100$.
+The full width-five pair here has 239 denominator coefficients and
+240 numerator coefficients, given in ascending degree in
+\filelink{data/width-5.json}. For example,
+\begin{align*}
+ Q_5(z)&=1-5z-z^2+17z^3+21z^4+\cdots
+              +41z^{234}+25z^{235}-11z^{236}-2z^{237}+z^{238},\\
+ P_5(z)&=1-4z-4z^2+12z^3+30z^4+\cdots
+              -56z^{235}+16z^{236}+9z^{237}-3z^{238}-z^{239}.
+\end{align*}
+The first value after the published table is
+\[
+ a_5(101)=51422865674955388216226449942999828553932415441556497690 .
+\]
+The accompanying \filelink{data/width-3.json} and
+\filelink{data/width-4.json} specify the smaller pairs in the same
+format. To reproduce the finite part of the proof, run
+\texttt{python3 verify.py} in the \href{\repo}{companion repository}.
+The checker reconstructs the transfer and carries out the integer
+residual and finite-field coprimality checks of Section~3.
+
+\newpage
+\section{Growth at jump bound five}
+\begin{theorem}\label{thm:growth}
+There is a unique zero $\rho$ of $Q_5$ in $|z|\le7/24$. It is simple,
+positive, and approximately $0.28561258$. With
+$C=-P_5(\rho)/(\rho Q_5'(\rho))$,
+\[
+ a_5(n)=C\rho^{-n}+O\bigl((24/7)^n\bigr),\qquad
+ C\approx5.67310297,\quad \rho^{-1}\approx3.50124631 .
+\]
+\end{theorem}
+\begin{proof}
+For a polynomial $f$, write $f(s)=E(s^2)+sO(s^2)$, and set
+$G(f)(t)=E(t)^2-tO(t)^2$. Since
+$G(f)(s^2)=f(s)f(-s)$, its roots are the squares of the roots of $f$,
+with multiplicity. The constant term remains one throughout.
+Let $H=G^5(Q_5)=\sum_j h_j t^j$ and $R=(7/24)^{32}$.
+The coefficients in the data file satisfy the exact rational inequality
+\begin{equation}\label{eq:rouche}
+ |h_1|R>\sum_{j\ne1}|h_j|R^j .
+\end{equation}
+To reproduce it, perform the five polynomial squarings, put $g=7^{32}$,
+$s=24^{32}$, $d=238$, and compare $|h_1|gs^{d-1}$ to
+$\sum_{j\ne1}|h_j|g^js^{d-j}$. The former accounts for
+more than $0.5024179587$ of the total including both sides.
+Rouch\'e's theorem applied to $h_1t$ on $|t|=R$ gives exactly one
+zero inside and none on the circle. Undoing the five squarings gives
+one simple zero of $Q_5$ in $|z|\le7/24$. Exact substitution gives
+$Q_5(28561/10^5)>0>Q_5(28562/10^5)$, so this zero is real and
+positive. Both sign tests and \eqref{eq:rouche} are verified by
+\filelink{verify_growth.py}.
+
+Subtracting $C/(1-z/\rho)$ from $F_5$ removes its simple pole.
+The remaining function is analytic on a neighborhood of the closed
+disk $|z|\le7/24$. Cauchy's coefficient bound on that circle gives
+the asserted error. The reduced fraction ensures $C\ne0$.
+\end{proof}
+
+\small
+\begin{thebibliography}{4}
+\bibitem{ak} S. Avgustinovich and S. Kitaev. On uniquely $k$-determined
+permutations. \textit{Discrete Mathematics} \textbf{308} (2008), 1500--1507.
+\href{https://doi.org/10.1016/j.disc.2007.03.079}{doi:10.1016/j.disc.2007.03.079}.
+\bibitem{mo} Leandro. How many Hamiltonians Paths there are in almost
+regular graph? MathOverflow, June 18, 2010.
+\href{https://mathoverflow.net/questions/28649/how-many-hamiltonians-paths-there-are-in-almost-regular-graph}{Question 28649}.
+\bibitem{gmm} M. M. Gillespie, K. G. Monks and K. M. Monks.
+Enumerating anchored permutations with bounded gaps.
+\textit{Discrete Mathematics} \textbf{343} (2020), 111957.
+\href{https://doi.org/10.1016/j.disc.2020.111957}{doi:10.1016/j.disc.2020.111957}.
+\bibitem{oeis} OEIS Foundation Inc. \textit{The On-Line Encyclopedia of
+Integer Sequences}. Entries \href{https://oeis.org/A174700}{A174700},
+\href{https://oeis.org/A174701}{A174701}, and
+\href{https://oeis.org/A174702}{A174702}.
+\end{thebibliography}
+\end{document}
